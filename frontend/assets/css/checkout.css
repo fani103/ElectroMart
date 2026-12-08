@@ -1,0 +1,318 @@
+.page-title {
+  font-size: 1.6rem;
+  color: var(--navy);
+  padding: 26px 0 14px;
+}
+.two-col {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 24px;
+  align-items: start;
+  padding-bottom: 30px;
+}
+@media (max-width: 860px) {
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}
+.panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.panel h3 {
+  font-size: 1.05rem;
+  margin-bottom: 14px;
+  color: var(--navy);
+}
+.cart-item {
+  display: grid;
+  grid-template-columns: 84px 1fr auto;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+.cart-item:last-child {
+  border: 0;
+}
+.cart-item img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 6px;
+}
+.cart-item .nm {
+  font-weight: 600;
+}
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 0.92rem;
+}
+.summary-row.total {
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+  padding-top: 12px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.pay-opt {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+.pay-opt:has(input:checked) {
+  border-color: var(--blue);
+  background: #eff6ff;
+}
+.pay-opt input {
+  width: auto;
+  margin-top: 5px;
+}
+.status-pill {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.s-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+.s-confirmed,
+.s-processing {
+  background: #dbeafe;
+  color: #1e40af;
+}
+.s-shipped {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+.s-delivered,
+.s-paid {
+  background: #dcfce7;
+  color: #166534;
+}
+.s-cancelled,
+.s-failed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.s-cod_due,
+.s-refund_pending {
+  background: #ffedd5;
+  color: #9a3412;
+}
+.s-refunded {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+.order-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.order-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.tracker {
+  display: flex;
+  margin: 14px 0;
+}
+.tracker .step {
+  flex: 1;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+  position: relative;
+}
+.tracker .dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  margin: 0 auto 4px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 0.7rem;
+  position: relative;
+  z-index: 1;
+}
+.tracker .step::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: -50%;
+  width: 100%;
+  height: 3px;
+  background: #e2e8f0;
+}
+.tracker .step:first-child::before {
+  display: none;
+}
+.tracker .step.done .dot,
+.tracker .step.done::before {
+  background: var(--green);
+}
+.tracker .step.done {
+  color: var(--text);
+  font-weight: 600;
+}
+.confirm-hero {
+  text-align: center;
+  padding: 30px 10px;
+}
+.confirm-hero .tick {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: var(--green);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 12px;
+}
+.confirm-hero .tick .lucide {
+  width: 36px;
+  height: 36px;
+}
+.star-input {
+  display: flex;
+  gap: 4px;
+}
+.star-input button {
+  background: none;
+  border: 0;
+  font-size: 1.6rem;
+  cursor: pointer;
+  color: #cbd5e1;
+}
+.star-input button.on {
+  color: #f59e0b;
+}
+
+/* ===== ElectroMart Confirmation Page Fix ===== */
+
+#confirm-root.confirmation-page {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 28px auto 48px;
+  padding: 0;
+}
+
+#confirm-root.confirmation-page,
+#confirm-root.confirmation-page * {
+  box-sizing: border-box;
+}
+
+#confirm-root.confirmation-page .panel {
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+
+#confirm-root.confirmation-page h1 {
+  color: var(--navy);
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+
+#confirm-root.confirmation-page h2,
+#confirm-root.confirmation-page h3 {
+  color: var(--navy);
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+
+#confirm-root.confirmation-page p {
+  line-height: 1.65;
+}
+
+#confirm-root.confirmation-page .confirm-hero {
+  padding: 28px 16px;
+  text-align: center;
+}
+
+#confirm-root.confirmation-page .confirm-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+#confirm-root.confirmation-page .confirm-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+#confirm-root.confirmation-page .confirm-item-price {
+  text-align: right;
+  white-space: nowrap;
+}
+
+#confirm-root.confirmation-page .summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+#confirm-root.confirmation-page .summary-row > :last-child {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  #confirm-root.confirmation-page {
+    margin: 18px auto 32px;
+  }
+
+  #confirm-root.confirmation-page .panel {
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  #confirm-root.confirmation-page .confirm-hero {
+    padding: 22px 8px;
+  }
+
+  #confirm-root.confirmation-page .confirm-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  #confirm-root.confirmation-page .confirm-item {
+    gap: 8px;
+  }
+}

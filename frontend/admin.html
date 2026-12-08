@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ElectroMart admin dashboard for managing products, orders, reviews, and email notifications.">
+  <meta name="theme-color" content="#111827">
+  <title>Admin Dashboard · ElectroMart</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- These files must exist inside frontend/assets/ -->
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/checkout.css">
+  <link rel="stylesheet" href="assets/css/product.css">
+</head>
+<body data-page="admin" data-nav="">
+  <header class="admin-top">
+    <div class="container">
+      <a class="logo" href="index.html" aria-label="ElectroMart store home">
+        <span class="mark"><i data-lucide="shield" aria-hidden="true"></i></span>
+        ElectroMart Admin
+      </a>
+      <div class="admin-top-actions" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span id="admin-email" style="font-size:.85rem;color:var(--muted)"></span>
+        <a class="btn btn-ghost btn-sm" href="index.html">View store</a>
+        <button class="btn btn-ghost btn-sm" id="logout-admin" type="button">Exit admin</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding:20px 0 50px">
+    <div id="admin-gate" aria-live="polite">
+      <div class="empty">
+        <span class="spinner" aria-hidden="true"></span>
+        <p style="margin-top:10px">Checking admin access…</p>
+      </div>
+    </div>
+
+    <div id="admin-app" class="hidden">
+      <div class="admin-toolbar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div class="tabs" id="admin-tabs" style="margin:0" role="tablist" aria-label="Admin sections">
+          <button class="tab active" type="button" data-tab="overview" role="tab" aria-selected="true">Overview</button>
+          <button class="tab" type="button" data-tab="products" role="tab" aria-selected="false">Products</button>
+          <button class="tab" type="button" data-tab="orders" role="tab" aria-selected="false">Orders</button>
+          <button class="tab" type="button" data-tab="reviews" role="tab" aria-selected="false">Reviews</button>
+          <button class="tab" type="button" data-tab="emails" role="tab" aria-selected="false">Emails</button>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <span class="live" id="live"><i aria-hidden="true"></i> Connecting…</span>
+          <span id="last-updated" style="font-size:.8rem;color:var(--muted)"></span>
+          <button class="btn btn-outline btn-sm" id="refresh-btn" type="button">
+            <i data-lucide="refresh-cw" aria-hidden="true"></i> Refresh
+          </button>
+        </div>
+      </div>
+
+      <div id="conn-err" class="alert alert-error" style="display:none;margin-top:12px" role="alert"></div>
+
+      <section class="tab-panel" id="tab-overview" style="margin-top:18px" aria-label="Overview">
+        <div class="stat-grid" id="stats"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Collected revenue - last 30 days</h3>
+            <div class="bars" id="trend" aria-label="Revenue trend"></div>
+          </div>
+          <div class="panel">
+            <h3>Best-selling products</h3>
+            <div id="best"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Order status</h3>
+            <div id="st-order"></div>
+          </div>
+          <div class="panel">
+            <h3>Payment status</h3>
+            <div id="st-pay"></div>
+          </div>
+        </div>
+        <p style="font-size:.8rem;color:var(--muted)">
+          <strong>How numbers are calculated:</strong> Collected revenue includes orders with payment status “paid” (Razorpay verified on the server, or COD cash recorded). Cancelled, refund-pending, and refunded orders are excluded. COD outstanding means COD orders still due. Pending orders have status pending or confirmed.
+        </p>
+      </section>
+
+      <section class="tab-panel hidden" id="tab-products" style="margin-top:18px" aria-label="Products">
+        <div style="margin-bottom:12px">
+          <button class="btn btn-primary" id="add-product" type="button">
+            <i data-lucide="plus" aria-hidden="true"></i> Add product
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th scope="col">Image</th><th scope="col">Product</th><th scope="col">Price</th><th scope="col">Stock</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+            <tbody id="products-body"><tr><td colspan="6">Products will appear here after loading.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tab-panel hidden" id="tab-orders" style="margin-top:18px" aria-label="Orders">
+        <div style="margin-bottom:12px;max-width:240px">
+          <label for="order-filter" class="sr-only">Filter orders</label>
+          <select id="order-filter" aria-label="Filter orders">
+            <option value="">All orders</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="processing">Processing</option>
+            <option value="shipped">Shipped</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Total</th><th scope="col">Payment</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+            <tbody id="orders-body"><tr><td colspan="6">Orders will appear here after loading.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tab-panel hidden" id="tab-reviews" style="margin-top:18px" aria-label="Reviews">
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th scope="col">Product</th><th scope="col">Rating</th><th scope="col">Comment</th><th scope="col">Customer</th><th scope="col">Status</th><th scope="col">Moderate</th></tr></thead>
+            <tbody id="reviews-body"><tr><td colspan="6">Reviews will appear here after loading.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tab-panel hidden" id="tab-emails" style="margin-top:18px" aria-label="Email notifications">
+        <p style="margin-bottom:10px;color:var(--muted)">Emails that are pending or failed. Orders are never lost when an email fails.</p>
+        <button class="btn btn-primary btn-sm" id="retry-emails" type="button" style="margin-bottom:12px">Retry failed emails</button>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th scope="col">Order</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Attempts</th><th scope="col">Last error</th></tr></thead>
+            <tbody id="emails-body"><tr><td colspan="5">Email notifications will appear here after loading.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Add/edit product dialog -->
+  <div class="modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+    <div class="modal-card">
+      <h3 id="pm-title">Add product</h3>
+      <div id="pm-alert" class="alert" style="display:none;margin-top:10px" role="alert"></div>
+      <form id="product-form" style="margin-top:12px">
+        <input type="hidden" name="product_id">
+        <div class="field">
+          <label for="product-name">Name</label>
+          <input id="product-name" name="name" required maxlength="200" autocomplete="off">
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="f-cat">Category</label>
+            <select name="category" id="f-cat"></select>
+          </div>
+          <div class="field">
+            <label for="stock-quantity">Stock quantity</label>
+            <input id="stock-quantity" name="stock_quantity" type="number" min="0" step="1" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="product-price">Selling price (₹)</label>
+            <input id="product-price" name="price" type="number" min="1" step="0.01" required>
+          </div>
+          <div class="field">
+            <label for="original-price">Original price (₹, optional)</label>
+            <input id="original-price" name="original_price" type="number" min="1" step="0.01">
+          </div>
+        </div>
+        <div class="field">
+          <label for="product-description">Description</label>
+          <textarea id="product-description" name="description" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <label for="product-specs">Specifications (one per line: Name: Value)</label>
+          <textarea id="product-specs" name="specs" rows="4" placeholder="RAM: 8 GB&#10;Storage: 128 GB"></textarea>
+        </div>
+        <div class="field">
+          <label for="pm-file">Product image (JPG/PNG/WebP, max 5 MB)</label>
+          <input type="file" id="pm-file" accept="image/jpeg,image/png,image/webp">
+          <span id="pm-upload-state" style="font-size:.8rem" aria-live="polite"></span>
+          <input type="hidden" name="image_url">
+          <div id="pm-preview" style="width:90px;margin-top:8px"></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+          <button type="button" class="btn btn-ghost" id="pm-cancel">Cancel</button>
+          <button class="btn btn-primary" id="pm-save" type="submit">Save product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order details dialog -->
+  <div class="modal" id="order-modal" role="dialog" aria-modal="true" aria-label="Order details">
+    <div class="modal-card" id="order-detail"></div>
+  </div>
+
+  <!-- Dependencies: keep these before the project scripts. -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/cart.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/orders.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
