@@ -4,5 +4,5 @@
 window.ELECTROMART_CONFIG = {
   API_BASE_URL: "http://localhost:5000", // Render backend URL in production, e.g. https://electromart-api.onrender.com
   SUPABASE_URL: "https://xrkriqnprsuwpwquwbeq.supabase.co",
-  SUPABASE_ANON_KEY: "",
+  SUPABASE_ANON_KEY: "sb_publishable_uRggrBM9nya15H8tGBidsg_AsP5t3zN",
 };
