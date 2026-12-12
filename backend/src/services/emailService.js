@@ -425,6 +425,49 @@ ${supportHtml}<br>${SHOP_NAME}
 </html>`;
 }
 
+/* ---------- send email using Brevo (HTTPS API, no domain needed) ---------- */
+
+async function sendViaBrevo({ to, bcc, subject, html, attachments }) {
+  const senderEmail = process.env.BREVO_SENDER_EMAIL || process.env.SHOP_EMAIL;
+
+  if (!senderEmail) {
+    throw new Error("BREVO_SENDER_EMAIL is not set in the environment.");
+  }
+
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      "api-key": process.env.BREVO_API_KEY,
+      "content-type": "application/json",
+      accept: "application/json",
+    },
+    body: JSON.stringify({
+      sender: { name: SHOP_NAME, email: senderEmail },
+      to: [{ email: to }],
+      bcc: bcc ? [{ email: bcc }] : undefined,
+      replyTo: process.env.SUPPORT_EMAIL
+        ? { email: process.env.SUPPORT_EMAIL }
+        : undefined,
+      subject,
+      htmlContent: html,
+      attachment: attachments?.length
+        ? attachments.map((a) => ({ name: a.filename, content: a.content }))
+        : undefined,
+    }),
+  });
+
+  const body = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    const err = new Error(body.message || `Brevo error (HTTP ${res.status})`);
+    // 4xx except 429 will never succeed on retry
+    err.permanent = res.status >= 400 && res.status < 500 && res.status !== 429;
+    throw err;
+  }
+
+  return body;
+}
+
 /* ---------- send email using Resend ---------- */
 
 async function sendMail(orderId, type, emailOverride) {
@@ -465,9 +508,7 @@ async function sendMail(orderId, type, emailOverride) {
     type,
   );
 
-  const resend = getResendClient();
-
-  // Resend expects attachment content as Base64.
+  // Attachment content as Base64 (both Resend and Brevo expect this).
   const resendAttachments = attachments?.map((file) => ({
     filename: file.filename,
 
@@ -477,6 +518,23 @@ async function sendMail(orderId, type, emailOverride) {
 
     contentType: file.contentType || "application/octet-stream",
   }));
+
+  const bccAddress =
+    c === CONFIRMATION && process.env.SHOP_EMAIL
+      ? process.env.SHOP_EMAIL
+      : undefined;
+
+  if (process.env.BREVO_API_KEY) {
+    return sendViaBrevo({
+      to: email,
+      bcc: bccAddress,
+      subject: `${c.subject}: ${order.order_number}`,
+      html,
+      attachments: resendAttachments,
+    });
+  }
+
+  const resend = getResendClient();
 
   const { data, error } = await resend.emails.send({
     from: process.env.EMAIL_FROM || `${SHOP_NAME} <onboarding@resend.dev>`,
@@ -498,7 +556,11 @@ async function sendMail(orderId, type, emailOverride) {
   });
 
   if (error) {
-    throw new Error(error.message || "Resend could not send the email.");
+    const err = new Error(error.message || "Resend could not send the email.");
+    // 4xx (except 429 rate limit) will never succeed on retry,
+    // e.g. sandbox sender / unverified domain / invalid address.
+    err.permanent = [400, 401, 403, 422].includes(Number(error.statusCode));
+    throw err;
   }
 
   return data;
@@ -565,7 +627,8 @@ async function notify(orderId, type, emailOverride) {
 
     await saveRow(existing, orderId, type, {
       status: "failed",
-      attempts,
+      // permanent errors jump to the max so retryFailed() skips them
+      attempts: e.permanent ? MAX_ATTEMPTS : attempts,
       last_error: String(e.message).slice(0, 500),
     });
 
