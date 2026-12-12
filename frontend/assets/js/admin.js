@@ -1,7 +1,7 @@
 /* Admin dashboard (DEMO MODE: no login required, college project).
    Frontend runs on :5500, backend on :5000. */
 
-const API_BASE = "http://localhost:5000";
+const API_BASE = "https://electromart-rdma.onrender.com";
 
 async function adminApi(path, opts = {}) {
   let res;
