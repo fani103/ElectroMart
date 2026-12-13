@@ -26,7 +26,10 @@ const sentence = (s) => {
 };
 
 function paymentLabel(o) {
-  const method = o.payment_method === "cod" ? "Cash on delivery" : "Online payment (Razorpay)";
+  const method =
+    o.payment_method === "cod"
+      ? "Cash on delivery"
+      : "Online payment (Razorpay)";
   const status =
     {
       paid: "Paid",
@@ -53,8 +56,12 @@ function siteUrl() {
   const raw =
     process.env.SITE_URL ||
     process.env.RENDER_EXTERNAL_URL ||
-    String(process.env.FRONTEND_URLS || process.env.FRONTEND_URL || "").split(",")[0];
-  return String(raw || "").trim().replace(/\/+$/, "");
+    String(process.env.FRONTEND_URLS || process.env.FRONTEND_URL || "").split(
+      ",",
+    )[0];
+  return String(raw || "")
+    .trim()
+    .replace(/\/+$/, "");
 }
 
 function absoluteImageUrl(p) {
@@ -110,17 +117,19 @@ async function loadImageBuffer(p) {
 /* ---------- PDF ---------- */
 
 // "Graphite & Volt": warm paper, graphite ink, one electric-lime highlight.
-const INK = "#1C1F26"; // graphite: text only (no dark fills anywhere)
-const MUTED = "#6F6E69"; // warm grey: secondary text
-const LINE = "#E4E0D6"; // stone: borders and dividers
-const SOFT = "#F7F5EF"; // paper: card backgrounds
-const VOLT = "#D4F23A"; // electric lime: highlights (always with graphite text)
+const INK = "#12172B"; // graphite: text only (no dark fills anywhere)
+const MUTED = "#566074"; // warm grey: secondary text
+const LINE = "#E3E7F0"; // stone: borders and dividers
+const SOFT = "#F3F6FF"; // paper: card backgrounds
+const VOLT = "#2B4EFF"; // electric lime: highlights (always with graphite text)
 const CORAL = "#C23B1F"; // warm red: amounts that need attention (cash due)
 
 // Builds the order confirmation PDF from TRUSTED saved order data. Returns a Buffer.
 async function generateOrderPdf(order, customer) {
   const items = order.order_items || [];
-  const images = await Promise.all(items.map((it) => loadImageBuffer(it.image_path)));
+  const images = await Promise.all(
+    items.map((it) => loadImageBuffer(it.image_path)),
+  );
 
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
@@ -143,7 +152,8 @@ async function generateOrderPdf(order, customer) {
       const pay = paymentLabel(order);
 
       // small lime square used in front of every section label
-      const marker = (mx, my) => doc.rect(mx, my, 5.5, 5.5).lineWidth(0.6).fillAndStroke(VOLT, INK);
+      const marker = (mx, my) =>
+        doc.rect(mx, my, 5.5, 5.5).lineWidth(0.6).fillAndStroke(VOLT, INK);
 
       /* ----- header (light) ----- */
       doc.rect(0, 0, 595, 8).fill(VOLT);
@@ -154,7 +164,9 @@ async function generateOrderPdf(order, customer) {
       const wMart = doc.widthOfString("Mart");
       doc.fillColor(INK).text("Electro", L, 30, { lineBreak: false });
       doc.roundedRect(L + wElectro + 1, 27, wMart + 10, 32, 6).fill(VOLT);
-      doc.fillColor(INK).text("Mart", L + wElectro + 6, 30, { lineBreak: false });
+      doc
+        .fillColor("#FFFFFF")
+        .text("Mart", L + wElectro + 6, 30, { lineBreak: false });
 
       doc
         .fillColor(MUTED)
@@ -163,30 +175,53 @@ async function generateOrderPdf(order, customer) {
         .text("ORDER CONFIRMATION", L, 66, { characterSpacing: 1.6 });
 
       // status pill (top right)
-      const pillText = sentence(order.order_status || "confirmed").toUpperCase();
+      const pillText = sentence(
+        order.order_status || "confirmed",
+      ).toUpperCase();
       doc.font("Helvetica-Bold").fontSize(8);
       const pillW = doc.widthOfString(pillText, { characterSpacing: 1 }) + 24;
-      doc.roundedRect(R - pillW, 34, pillW, 22, 11).lineWidth(0.7).fillAndStroke(VOLT, INK);
       doc
-        .fillColor(INK)
-        .text(pillText, R - pillW, 41, { width: pillW, align: "center", characterSpacing: 1 });
+        .roundedRect(R - pillW, 34, pillW, 22, 11)
+        .lineWidth(0.7)
+        .fillAndStroke(VOLT, INK);
+      doc
+        .fillColor("#FFFFFF")
+        .text(pillText, R - pillW, 41, {
+          width: pillW,
+          align: "center",
+          characterSpacing: 1,
+        });
 
       doc.moveTo(L, 86).lineTo(R, 86).strokeColor(LINE).lineWidth(0.8).stroke();
 
       /* ----- title ----- */
       let y = 100;
-      doc.fillColor(INK).font("Helvetica-Bold").fontSize(19).text("Thank you for your order", L, y);
-      y += 26;
+      const firstName = String(a.full_name || a.name || "").trim().split(/\s+/)[0];
+      doc
+        .fillColor(INK)
+        .font("Helvetica-Bold")
+        .fontSize(20)
+        .text(firstName ? `Thank you, ${firstName}!` : "Thank you for your order", L, y);
+      y += 24;
       doc
         .fillColor(MUTED)
         .font("Helvetica")
         .fontSize(10)
-        .text("We are getting your order ready. You will get an email each time its status changes.", L, y, { width: W });
+        .text(
+          "Your order is confirmed and we are getting it ready. We will email you at every step.",
+          L,
+          y,
+          { width: W },
+        );
       y += 26;
 
       /* ----- at-a-glance strip ----- */
       const stripH = 50;
-      doc.roundedRect(L, y, W, stripH, 10).lineWidth(0.8).strokeColor(LINE).fillAndStroke("#FFFFFF", LINE);
+      doc
+        .roundedRect(L, y, W, stripH, 10)
+        .lineWidth(0.8)
+        .strokeColor(LINE)
+        .fillAndStroke("#FFFFFF", LINE);
 
       const cells = [
         { label: "ORDER NUMBER", value: order.order_number, mono: true },
@@ -197,24 +232,36 @@ async function generateOrderPdf(order, customer) {
 
       cells.forEach((c, i) => {
         const cx = L + i * cw;
-        if (i > 0) doc.moveTo(cx, y + 10).lineTo(cx, y + stripH - 10).strokeColor(LINE).lineWidth(0.8).stroke();
+        if (i > 0)
+          doc
+            .moveTo(cx, y + 10)
+            .lineTo(cx, y + stripH - 10)
+            .strokeColor(LINE)
+            .lineWidth(0.8)
+            .stroke();
         doc
           .fillColor(MUTED)
           .font("Helvetica-Bold")
           .fontSize(7.5)
-          .text(c.label, cx + 16, y + 11, { width: cw - 24, characterSpacing: 1 });
+          .text(c.label, cx + 16, y + 11, {
+            width: cw - 24,
+            characterSpacing: 1,
+          });
         if (c.strong) {
           doc.font("Helvetica-Bold").fontSize(10.5);
           const hw = doc.widthOfString(String(c.value)) + 10;
           doc.roundedRect(cx + 11, y + 23, hw, 19, 5).fill(VOLT);
         }
         doc
-          .fillColor(INK)
+          .fillColor(c.strong ? "#FFFFFF" : INK)
           .font(c.mono ? "Courier-Bold" : "Helvetica-Bold")
           .fontSize(c.mono ? 11 : 10.5)
-          .text(String(c.value), cx + 16, y + 26, { width: cw - 24, lineBreak: false });
+          .text(String(c.value), cx + 16, y + 26, {
+            width: cw - 24,
+            lineBreak: false,
+          });
       });
-      y += stripH + 14;
+      y += stripH + 12;
 
       /* ----- info cards ----- */
       const gap = 14;
@@ -225,7 +272,9 @@ async function generateOrderPdf(order, customer) {
         a.full_name || a.name,
         a.line1,
         a.line2,
-        [a.city, [a.state, a.pincode].filter(Boolean).join(" ")].filter(Boolean).join(", "),
+        [a.city, [a.state, a.pincode].filter(Boolean).join(" ")]
+          .filter(Boolean)
+          .join(", "),
         a.phone ? `Phone: ${a.phone}` : null,
         customer && customer.email ? `Email: ${customer.email}` : null,
       ].filter(Boolean);
@@ -239,8 +288,14 @@ async function generateOrderPdf(order, customer) {
       const payText = payLines.join("\n");
 
       doc.font("Helvetica").fontSize(10);
-      const hA = doc.heightOfString(addrText, { width: cardW - pad * 2, lineGap: 2 });
-      const hP = doc.heightOfString(payText, { width: cardW - pad * 2, lineGap: 2 });
+      const hA = doc.heightOfString(addrText, {
+        width: cardW - pad * 2,
+        lineGap: 2,
+      });
+      const hP = doc.heightOfString(payText, {
+        width: cardW - pad * 2,
+        lineGap: 2,
+      });
       const cardH = Math.max(hA, hP) + pad * 2 + 18;
 
       const drawCard = (x, label, text) => {
@@ -255,30 +310,37 @@ async function generateOrderPdf(order, customer) {
           .fillColor(INK)
           .font("Helvetica")
           .fontSize(10)
-          .text(text, x + pad, y + pad + 16, { width: cardW - pad * 2, lineGap: 2 });
+          .text(text, x + pad, y + pad + 16, {
+            width: cardW - pad * 2,
+            lineGap: 2,
+          });
       };
 
       drawCard(L, "DELIVERY ADDRESS", addrText);
       drawCard(L + cardW + gap, "PAYMENT", payText);
-      y += cardH + 14;
+      y += cardH + 12;
 
       /* ----- cash on delivery notice ----- */
-      const isCod = order.payment_method === "cod" && order.payment_status === "cod_due";
+      const isCod =
+        order.payment_method === "cod" && order.payment_status === "cod_due";
 
       if (isCod) {
         doc.roundedRect(L, y, W, 36, 10).fill("#FFF1C9");
+        doc.rect(L, y + 8, 3.5, 20).fill(CORAL);
         doc
           .fillColor(INK)
           .font("Helvetica")
           .fontSize(10)
-          .text("Cash on delivery: please keep ", L + 14, y + 13, { continued: true })
+          .text("Pay on delivery: please keep exactly ", L + 14, y + 13, {
+            continued: true,
+          })
           .font("Helvetica-Bold")
           .fillColor(CORAL)
           .text(money(order.total), { continued: true })
           .font("Helvetica")
           .fillColor(INK)
           .text(" ready for the delivery partner.");
-        y += 44;
+        y += 52;
       }
 
       /* ----- items table ----- */
@@ -288,25 +350,38 @@ async function generateOrderPdf(order, customer) {
       const totalW = R - col.total;
 
       const tableHeader = () => {
+        doc.roundedRect(L, y - 7, W, 24, 6).fill(SOFT);
         doc
           .fillColor(MUTED)
           .font("Helvetica-Bold")
           .fontSize(8)
           .text("ITEM", col.name, y, { characterSpacing: 1 })
-          .text("QTY", col.qty, y, { width: 28, align: "center", characterSpacing: 1 })
-          .text("PRICE", col.unit, y, { width: unitW, align: "right", characterSpacing: 1 })
-          .text("TOTAL", col.total, y, { width: totalW, align: "right", characterSpacing: 1 });
-        y += 14;
-        doc.moveTo(L, y).lineTo(R, y).strokeColor(INK).lineWidth(1).stroke();
-        y += 8;
+          .text("QTY", col.qty, y, {
+            width: 28,
+            align: "center",
+            characterSpacing: 1,
+          })
+          .text("PRICE", col.unit, y, {
+            width: unitW,
+            align: "right",
+            characterSpacing: 1,
+          })
+          .text("TOTAL", col.total, y, {
+            width: totalW,
+            align: "right",
+            characterSpacing: 1,
+          });
+        y += 24;
       };
 
       tableHeader();
 
       items.forEach((it, idx) => {
         doc.font("Helvetica-Bold").fontSize(10.5);
-        const nameH = doc.heightOfString(String(it.product_name || ""), { width: nameW });
-        const rowH = Math.max(66, nameH + 26);
+        const nameH = doc.heightOfString(String(it.product_name || ""), {
+          width: nameW,
+        });
+        const rowH = Math.max(70, nameH + 16);
 
         if (y + rowH > 760) {
           doc.addPage();
@@ -316,7 +391,11 @@ async function generateOrderPdf(order, customer) {
 
         // photo
         const box = 60;
-        doc.roundedRect(col.img, y + 2, box, box, 6).lineWidth(0.8).strokeColor(LINE).fillAndStroke(SOFT, LINE);
+        doc
+          .roundedRect(col.img, y + 2, box, box, 6)
+          .lineWidth(0.8)
+          .strokeColor(LINE)
+          .fillAndStroke(SOFT, LINE);
 
         let drawn = false;
         if (images[idx]) {
@@ -336,27 +415,51 @@ async function generateOrderPdf(order, customer) {
             .fillColor(MUTED)
             .font("Helvetica-Bold")
             .fontSize(16)
-            .text(String(it.product_name || "?").charAt(0).toUpperCase(), col.img, y + 2 + box / 2 - 9, {
-              width: box,
-              align: "center",
-            });
+            .text(
+              String(it.product_name || "?")
+                .charAt(0)
+                .toUpperCase(),
+              col.img,
+              y + 2 + box / 2 - 9,
+              {
+                width: box,
+                align: "center",
+              },
+            );
         }
 
         // text columns
-        doc.fillColor(INK).font("Helvetica-Bold").fontSize(10.5).text(String(it.product_name || ""), col.name, y + 4, { width: nameW });
         doc
-          .fillColor(MUTED)
-          .font("Helvetica")
-          .fontSize(9)
-          .text(`${money(it.unit_price)} each`, col.name, y + 4 + nameH + 3, { width: nameW });
+          .fillColor(INK)
+          .font("Helvetica-Bold")
+          .fontSize(10.5)
+          .text(String(it.product_name || ""), col.name, y + 4, {
+            width: nameW,
+          });
 
         doc.fillColor(INK).font("Helvetica").fontSize(10);
-        doc.text(String(it.quantity), col.qty, y + 4, { width: 28, align: "center" });
-        doc.text(money(it.unit_price), col.unit, y + 4, { width: unitW, align: "right" });
-        doc.font("Helvetica-Bold").text(money(it.line_total), col.total, y + 4, { width: totalW, align: "right" });
+        doc.text(String(it.quantity), col.qty, y + 4, {
+          width: 28,
+          align: "center",
+        });
+        doc.text(money(it.unit_price), col.unit, y + 4, {
+          width: unitW,
+          align: "right",
+        });
+        doc
+          .font("Helvetica-Bold")
+          .text(money(it.line_total), col.total, y + 4, {
+            width: totalW,
+            align: "right",
+          });
 
         y += rowH;
-        doc.moveTo(L, y - 6).lineTo(R, y - 6).strokeColor(LINE).lineWidth(0.6).stroke();
+        doc
+          .moveTo(L, y - 6)
+          .lineTo(R, y - 6)
+          .strokeColor(LINE)
+          .lineWidth(0.6)
+          .stroke();
       });
 
       /* ----- totals ----- */
@@ -368,41 +471,55 @@ async function generateOrderPdf(order, customer) {
 
       const tx = 340;
       const tw = R - tx;
-      const row = (label, val) => {
+      const row = (label, val, color) => {
         doc
           .fillColor(MUTED)
           .font("Helvetica")
           .fontSize(10)
           .text(label, tx, y, { width: 100 });
-        doc.fillColor(INK).text(val, tx + 100, y, { width: tw - 100, align: "right" });
-        y += 19;
+        doc
+          .fillColor(color || INK)
+          .text(val, tx + 100, y, { width: tw - 100, align: "right" });
+        y += 16;
       };
 
       row("Subtotal", money(order.subtotal));
-      if (Number(order.discount) > 0) row("Discount", `- ${money(order.discount)}`);
-      row("Shipping", Number(order.shipping_charge) > 0 ? money(order.shipping_charge) : "Free");
+      if (Number(order.discount) > 0)
+        row("Discount", `- ${money(order.discount)}`);
+      row(
+        "Shipping",
+        Number(order.shipping_charge) > 0
+          ? money(order.shipping_charge)
+          : "Free",
+        Number(order.shipping_charge) > 0 ? INK : "#1E8E5A",
+      );
       if (Number(order.tax) > 0) row("Tax", money(order.tax));
 
       y += 4;
       doc.roundedRect(tx - 10, y, tw + 10, 34, 8).fill(VOLT);
       doc
-        .fillColor(INK)
+        .fillColor("#FFFFFF")
         .font("Helvetica-Bold")
         .fontSize(11)
         .text("TOTAL", tx + 4, y + 12, { width: 90 });
       doc
-        .fillColor(INK)
+        .fillColor("#FFFFFF")
         .fontSize(14)
-        .text(money(order.total), tx + 90, y + 10, { width: tw - 100, align: "right" });
-      y += 34 + 18;
+        .text(money(order.total), tx + 90, y + 10, {
+          width: tw - 100,
+          align: "right",
+        });
+      y += 34 + 14;
 
       /* ----- what happens next ----- */
       const steps = [
-        ["We pack your order", "Your items are checked and packed carefully."],
-        ["It ships to you", "We email you as soon as it is on its way."],
+        ["We pack it", "Every item is checked and packed with care."],
+        ["It ships", "You get an email the moment it leaves us."],
         [
-          "Delivered at your door",
-          isCod ? `Pay ${money(order.total)} in cash on delivery.` : "Unpack it and enjoy your purchase.",
+          "It arrives",
+          isCod
+            ? `Pay ${money(order.total)} in cash on delivery.`
+            : "Unbox it and enjoy your purchase.",
         ],
       ];
 
@@ -412,37 +529,56 @@ async function generateOrderPdf(order, customer) {
       }
 
       marker(L, y + 1);
-      doc.fillColor(INK).font("Helvetica-Bold").fontSize(8).text("WHAT HAPPENS NEXT", L + 12, y, { characterSpacing: 1.2 });
+      doc
+        .fillColor(INK)
+        .font("Helvetica-Bold")
+        .fontSize(8)
+        .text("WHAT HAPPENS NEXT", L + 12, y, { characterSpacing: 1.2 });
       y += 16;
 
       const sw = (W - 24) / 3;
       steps.forEach((st, i) => {
         const sx = L + i * (sw + 12);
-        doc.circle(sx + 10, y + 10, 10).lineWidth(0.7).fillAndStroke(VOLT, INK);
+        doc
+          .circle(sx + 10, y + 10, 10)
+          .lineWidth(0.7)
+          .fillAndStroke(VOLT, INK);
+        doc
+          .fillColor("#FFFFFF")
+          .font("Helvetica-Bold")
+          .fontSize(9)
+          .text(String(i + 1), sx, y + 6.5, {
+            width: 20,
+            align: "center",
+            lineBreak: false,
+          });
         doc
           .fillColor(INK)
           .font("Helvetica-Bold")
-          .fontSize(9)
-          .text(String(i + 1), sx, y + 6.5, { width: 20, align: "center", lineBreak: false });
-        doc.fillColor(INK).font("Helvetica-Bold").fontSize(9.5).text(st[0], sx + 28, y + 3, { width: sw - 30 });
-        doc.fillColor(MUTED).font("Helvetica").fontSize(8.5).text(st[1], sx + 28, y + 17, { width: sw - 30 });
+          .fontSize(9.5)
+          .text(st[0], sx + 28, y + 3, { width: sw - 30 });
+        doc
+          .fillColor(MUTED)
+          .font("Helvetica")
+          .fontSize(8.5)
+          .text(st[1], sx + 28, y + 17, { width: sw - 30 });
       });
-      y += 48;
+      y += 46;
 
       /* ----- support & policies ----- */
       const pol = settings.policies || {};
       const notes = [
-        settings.supportEmail ? `Support: ${settings.supportEmail}` : null,
+        settings.supportEmail ? `Need help? Write to ${settings.supportEmail}` : null,
         pol.cancellation ? `Cancellation: ${pol.cancellation}` : null,
         pol.returns ? `Returns: ${pol.returns}` : null,
-        "This document is an order confirmation, not a tax invoice.",
+        "This is an order confirmation, not a tax invoice.",
       ]
         .filter(Boolean)
         .join("\n");
 
-      doc.font("Helvetica").fontSize(8.5);
+      doc.font("Helvetica").fontSize(9);
       const notesH = doc.heightOfString(notes, { width: W, lineGap: 1.5 }) + 28;
-      if (y + notesH > 800) {
+      if (y + notesH > 806) {
         doc.addPage();
         y = 40;
       }
@@ -450,9 +586,17 @@ async function generateOrderPdf(order, customer) {
       doc.moveTo(L, y).lineTo(R, y).strokeColor(LINE).lineWidth(0.8).stroke();
       y += 12;
       marker(L, y + 1);
-      doc.fillColor(INK).font("Helvetica-Bold").fontSize(8).text("SUPPORT & POLICIES", L + 12, y, { characterSpacing: 1.2 });
+      doc
+        .fillColor(INK)
+        .font("Helvetica-Bold")
+        .fontSize(8)
+        .text("SUPPORT & POLICIES", L + 12, y, { characterSpacing: 1.2 });
       y += 14;
-      doc.fillColor(MUTED).font("Helvetica").fontSize(8.5).text(notes, L, y, { width: W, lineGap: 1.5 });
+      doc
+        .fillColor(MUTED)
+        .font("Helvetica")
+        .fontSize(9)
+        .text(notes, L, y, { width: W, lineGap: 1.5 });
 
       /* ----- footer on every page ----- */
       const range = doc.bufferedPageRange();
@@ -463,11 +607,16 @@ async function generateOrderPdf(order, customer) {
           .fillColor(MUTED)
           .font("Helvetica")
           .fontSize(8)
-          .text(`ElectroMart  |  ${order.order_number}  |  Page ${i + 1} of ${range.count}`, L, 810, {
-            width: W,
-            align: "center",
-            lineBreak: false,
-          });
+          .text(
+            `ElectroMart  |  ${order.order_number}  |  Page ${i + 1} of ${range.count}`,
+            L,
+            810,
+            {
+              width: W,
+              align: "center",
+              lineBreak: false,
+            },
+          );
       }
 
       doc.end();
@@ -477,4 +626,10 @@ async function generateOrderPdf(order, customer) {
   });
 }
 
-module.exports = { generateOrderPdf, paymentLabel, absoluteImageUrl, loadImageBuffer, siteUrl };
+module.exports = {
+  generateOrderPdf,
+  paymentLabel,
+  absoluteImageUrl,
+  loadImageBuffer,
+  siteUrl,
+};
