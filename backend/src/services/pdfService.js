@@ -78,8 +78,26 @@ function absoluteImageUrl(p) {
   return `${base}/${rel}`;
 }
 
+// PDFKit only reads JPEG and PNG. Convert anything else (webp, avif, gif) to PNG.
+async function toPdfKitImage(buf) {
+  if (!buf) return null;
+  const isJpg = buf[0] === 0xff && buf[1] === 0xd8;
+  const isPng = buf[0] === 0x89 && buf[1] === 0x50;
+  if (isJpg || isPng) return buf;
+  try {
+    const sharp = require("sharp"); // npm install sharp
+    return await sharp(buf).png().toBuffer();
+  } catch (_) {
+    return null;
+  }
+}
+
 // Returns a Buffer or null. Never throws.
 async function loadImageBuffer(p) {
+  return toPdfKitImage(await loadRawImage(p));
+}
+
+async function loadRawImage(p) {
   if (!p) return null;
   const s = String(p).trim();
 
@@ -114,6 +132,21 @@ async function loadImageBuffer(p) {
   }
 }
 
+// Finds the product photo path on an order item, whatever the column is called.
+// Order of preference: saved snapshot, then the joined product row.
+function itemImagePath(it) {
+  const prod = it.products || it.product || {};
+  const firstOfImages = Array.isArray(prod.images) ? prod.images[0] : null;
+  return (
+    it.image_path ||
+    it.image_url ||
+    it.image ||
+    prod.image_url ||
+    firstOfImages ||
+    null
+  );
+}
+
 /* ---------- PDF ---------- */
 
 // "Graphite & Volt": warm paper, graphite ink, one electric-lime highlight.
@@ -128,7 +161,7 @@ const CORAL = "#C23B1F"; // warm red: amounts that need attention (cash due)
 async function generateOrderPdf(order, customer) {
   const items = order.order_items || [];
   const images = await Promise.all(
-    items.map((it) => loadImageBuffer(it.image_path)),
+    items.map((it) => loadImageBuffer(itemImagePath(it))),
   );
 
   return new Promise((resolve, reject) => {
