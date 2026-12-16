@@ -86,3 +86,27 @@
   background: #f3f4f6;
   border-color: #9ca3af;
 }
+.auth-card a.admin-link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f8fafc;
+  color: var(--navy);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.auth-card a.admin-link:hover {
+  background: #eef2ff;
+  border-color: var(--blue);
+  color: var(--blue);
+}

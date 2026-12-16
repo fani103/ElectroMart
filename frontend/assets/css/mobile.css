@@ -1,0 +1,149 @@
+/* ==========================================================
+   ElectroMart - mobile styles
+   Load this LAST, after every other stylesheet.
+   ========================================================== */
+
+/* ---------- Header (tablet + phone) ----------
+   row 1:  [logo] ................ [cart] [account]
+   row 2:  [menu] [ search ........................ ]
+   row 3:  menu links (only while the menu is open)                */
+@media (max-width: 900px) {
+  .site-header .container { width: calc(100% - 24px); }
+  .nav-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "logo logo actions" "menu search search";
+    gap: 10px 8px;
+    align-items: center;
+    padding: 10px 0;
+  }
+  .logo { grid-area: logo; min-width: 0; font-size: 1.05rem; gap: 8px; }
+  .logo-img { width: 32px; height: 32px; }
+  .nav-actions { grid-area: actions; justify-self: end; gap: 8px; }
+  .nav-actions .icon-btn { height: 40px; min-width: 40px; padding: 0 10px; }
+  .nav-actions > .icon-btn { justify-content: center; }
+  #account-area .icon-btn {
+    max-width: 130px; justify-content: flex-start;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .menu-toggle { grid-area: menu; width: 42px; height: 42px; padding: 0; justify-content: center; }
+  .search { grid-area: search; min-width: 0; max-width: none; margin: 0; }
+  .search input { height: 42px; width: 100%; border-radius: 12px 0 0 12px; }
+  .search button { width: 48px; border-radius: 0 12px 12px 0; }
+  .nav-links { grid-column: 1 / -1; }
+  .nav-links a { padding: 12px 14px; }
+  .account-menu { max-width: calc(100vw - 24px); }
+}
+@media (max-width: 400px) {
+  .logo { font-size: 1rem; }
+  #account-area .icon-btn { max-width: 96px; }
+}
+
+/* ---------- Tablet and phone: product page + catalog ---------- */
+@media (max-width: 860px) {
+  .catalog { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px 0; }
+  .filters { position: static; padding: 14px; }
+  .details.pd { grid-template-columns: minmax(0, 1fr); }
+
+  /* AI chat button must not sit on top of the sticky Buy bar */
+  body[data-page="details"] button.ai-fab { bottom: 84px !important; }
+  body[data-page="details"] .site-footer { padding-bottom: 150px; }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 700px) {
+  body { min-height: 100dvh; }
+  main { padding-bottom: 72px; }                  /* room so the AI button never hides content */
+  .site-footer { padding-bottom: 76px; }
+  input, select, textarea,
+  .ai-input input { font-size: 16px; }            /* stops iPhone zoom-on-tap */
+  .section { padding: 28px 0; }
+  .section h2 { font-size: 1.3rem; }
+  .hero { padding: 40px 0; }
+  .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cat { padding: 14px 8px; }
+  .foot-grid > div:first-child { grid-column: 1 / -1; }
+  .toasts { left: 12px; right: 12px; top: 70px; }
+  .toast { max-width: none; }
+  .panel { padding: 16px; }
+  .auth-wrap { min-height: calc(100dvh - 112px); padding: 20px 12px; }
+  .auth-card { padding: 22px 18px; }
+
+  /* ---------- Product cards (2 per row, app style) ---------- */
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pcard {
+    height: 100%;
+    border-radius: 16px;
+    box-shadow: 0 1px 6px rgba(15, 23, 42, .07);
+  }
+  .pcard .pimg img { padding: 10px; }
+  .pcard .badge-off {
+    top: 8px; left: 8px; z-index: 1;
+    font-size: .68rem; font-weight: 700; line-height: 1.5;
+    padding: 2px 7px; border-radius: 6px;
+  }
+  .pcard .pbody { padding: 10px 10px 12px; gap: 4px; }
+  .pcard .pname { font-size: .84rem; line-height: 1.3; min-height: 2.6em; }
+  .pcard .stars { font-size: .75rem; line-height: 1.2; gap: 4px; flex-wrap: wrap; }
+  .pcard .price-row { gap: 2px 6px; }
+  .pcard .price { font-size: 1rem; }
+  .pcard .mrp { font-size: .75rem; }
+  .pcard .stock { font-size: .72rem; align-self: flex-start; }
+  .pcard .pbody > div:last-child { margin-top: auto !important; padding-top: 6px; gap: 6px !important; }
+  .pcard .btn { min-height: 38px; padding: 0 8px; font-size: .8rem; border-radius: 10px; min-width: 0; }
+  .pcard .btn-sm { min-width: 40px; flex: none; }
+
+  /* ---------- Home page: swipeable product rows ----------
+     (delete this block if you prefer normal grids on the home page) */
+  #featured-grid, #offers-grid, #latest-grid {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-inline: -4vw;
+    padding: 2px 4vw 8px;
+    scroll-padding-inline: 4vw;
+  }
+  #featured-grid::-webkit-scrollbar,
+  #offers-grid::-webkit-scrollbar,
+  #latest-grid::-webkit-scrollbar { display: none; }
+  #featured-grid > .pcard, #offers-grid > .pcard, #latest-grid > .pcard {
+    flex: 0 0 46%; max-width: 190px; scroll-snap-align: start; height: auto;
+  }
+  #featured-grid > .empty, #offers-grid > .empty, #latest-grid > .empty { flex: 1 0 100%; }
+
+  /* ---------- Product details ---------- */
+  .d-info h1 { font-size: 1.3rem; }
+  .d-info .price { font-size: 1.6rem; }
+  .thumbs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .thumb { flex: none; }
+  .spec-table td { overflow-wrap: anywhere; }
+
+  /* ---------- Cart ---------- */
+  .cart-item { grid-template-columns: 72px minmax(0, 1fr); gap: 10px 12px; }
+  .cart-item img { width: 72px; height: 72px; }
+  .cart-item > :nth-child(3) { grid-column: 1 / -1; }
+
+  /* ---------- AI assistant page ---------- */
+  .ai-panel.ai-full-page { height: calc(100dvh - 150px); }
+}
+
+/* ---------- Small phones ---------- */
+@media (max-width: 480px) {
+  .tracker .step { font-size: .66rem; }
+}
+@media (max-width: 400px) {
+  /* sticky Buy bar: fit price + 2 buttons on narrow screens */
+  .buybar { gap: 8px; }
+  .buybar s { display: none; }
+  .bb-actions svg, .bb-actions i { display: none; }
+  .bb-actions .btn-add, .bb-actions .btn-buy { padding: 11px 10px; font-size: .84rem; white-space: nowrap; }
+}
+
+/* ---------- Touch screens ---------- */
+@media (hover: none) {
+  .btn:hover, .cat:hover, .pcard:hover { transform: none; }
+  .pd .d-img.zoom img { transform: none; }        /* tapping the photo no longer zooms it in and sticks */
+}

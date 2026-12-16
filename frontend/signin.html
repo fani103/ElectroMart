@@ -9,7 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/auth.css">
-  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
+<link rel="stylesheet" href="assets/css/mobile.css">
+<link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
 </head>
 <body data-page="signin" data-nav="">
 <main class="auth-wrap"><div class="auth-card"><h1>Welcome back</h1><p class="sub">Sign in to continue to checkout and your orders.</p>
@@ -17,14 +18,11 @@
 <form id="signin-form" novalidate><div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required><div class="err"></div></div>
 <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required><div class="err"></div></div>
 <p style="text-align:right;margin:-6px 0 12px;font-size:.85rem"><a href="forgot-password.html">Forgot password?</a></p><button class="btn btn-primary btn-block" type="submit">Sign in</button></form>
-<p class="auth-foot">New here? <a href="signup.html" data-keep-redirect>Create an account</a></p><a
-  href="./admin.html"
-  target="_blank"
-  rel="noopener noreferrer"
-  style="display:inline-block;padding:12px 20px;background:#4f46e5;color:white;border-radius:8px;text-decoration:none;position:relative;z-index:9999;"
->
-  Admin Login →
-</a></div></main>
+<p class="auth-foot">New here? <a href="signup.html" data-keep-redirect>Create an account</a></p>
+<a href="admin.html" class="btn btn-outline btn-block admin-link">
+  Admin login <span aria-hidden="true">→</span>
+</a>
+</div></main>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="assets/js/config.js"></script>

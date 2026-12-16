@@ -1,0 +1,58 @@
+/* Order confirmation redesign. Load after checkout.css */
+.container .confirmation-page {
+  width: 100%;
+  margin: 28px auto 48px;
+}
+.confirmation-page .panel,
+.confirmation-page .confirm-card {
+  border-radius: 16px;
+  box-shadow: none;
+  margin-bottom: 14px;
+}
+.confirmation-page .confirm-success {
+  background: var(--navy);
+  border-color: var(--navy);
+  padding: 36px 24px;
+}
+.confirmation-page .confirm-success h1 {
+  color: #fff;
+}
+.confirmation-page .confirm-success p {
+  color: #dbeafe;
+}
+.confirmation-page .confirm-icon {
+  width: 68px;
+  height: 68px;
+  background: #22c55e;
+  color: #fff;
+  box-shadow: 0 0 0 8px #22c55e33;
+}
+.confirmation-page h2 {
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.confirmation-page .confirm-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.confirmation-page .confirm-item-price {
+  color: var(--navy);
+}
+.confirmation-page .confirm-grand-total {
+  border-top: 2px dashed var(--border);
+  font-size: 1.25rem;
+}
+.confirmation-page .btn {
+  min-height: 46px;
+  margin: 6px 6px 0 0;
+}
+@media (max-width: 600px) {
+  .container .confirmation-page {
+    margin: 16px auto 32px;
+  }
+  .confirmation-page .btn {
+    width: 100%;
+    margin-right: 0;
+  }
+}
