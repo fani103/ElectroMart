@@ -196,7 +196,7 @@ function renderLayout() {
   if (hdr)
     hdr.outerHTML = `<div id="wake-banner" class="wake-banner">The server is waking up (free hosting) - this can take up to a minute…</div>
   <header class="site-header"><div class="container nav-row">
-    <a class="logo" href="index.html"><span class="mark"><i data-lucide="zap"></i></span>ElectroMart</a>
+    <a class="logo" href="index.html"><img class="logo-img" src="assets/images/logo.svg" alt="" width="34" height="34">ElectroMart</a>
     <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false"><i data-lucide="menu"></i></button>
     <nav class="nav-links" id="nav-links" aria-label="Main">
       <a href="index.html" class="${nav === "home" ? "active" : ""}">Home</a>

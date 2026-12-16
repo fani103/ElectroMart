@@ -854,3 +854,5 @@ textarea:focus {
     font-size: 0.88rem;
   }
 }
+
+.logo-img{border-radius:9px;display:block;flex:none}
